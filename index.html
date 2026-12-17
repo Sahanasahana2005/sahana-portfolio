@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahana V — Cloud, DevOps &amp; Data Analytics</title>
+  <style>
+    :root {
+      --bg: #070912;
+      --bg-2: #0d1122;
+      --glass: rgba(18, 24, 46, 0.58);
+      --glass-strong: rgba(18, 24, 46, 0.82);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f3f6ff;
+      --muted: #a4b0cc;
+      --cyan: #00f2fe;
+      --blue: #4facfe;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --grad: linear-gradient(135deg, var(--cyan), var(--blue) 45%, var(--purple));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(79, 172, 254, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.2), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(0, 242, 254, 0.12), transparent 40%),
+        linear-gradient(180deg, var(--bg), var(--bg-2) 55%, var(--bg));
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient floating blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 320px; height: 320px; background: var(--blue); top: -80px; left: -60px; }
+    .blob-2 { width: 360px; height: 360px; background: var(--purple); top: 30%; right: -100px; animation-delay: -5s; }
+    .blob-3 { width: 280px; height: 280px; background: var(--cyan); bottom: -60px; left: 20%; animation-delay: -9s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, -24px) scale(1.08); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 16px 80px;
+    }
+
+    /* Sticky glass navbar */
+    nav {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 18px;
+      margin-bottom: 24px;
+      background: rgba(11, 15, 30, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-nav {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* Hero Brand Banner */
+    .hero-top {
+      text-align: center;
+      padding: 18px 8px 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 8vw, 4.6rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 38px rgba(79, 172, 254, 0.25);
+    }
+
+    .hero-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: clamp(0.82rem, 2.3vw, 1rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Hero Glass Card + Orbiting Photo */
+    .hero-card {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+    }
+
+    .orbit-stage {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(0, 242, 254, 0.38);
+      animation: spin 18s linear infinite;
+    }
+
+    .orbit-ring.ring-2 {
+      inset: 42px;
+      border: 1.5px solid rgba(168, 85, 247, 0.35);
+      animation: spin-rev 14s linear infinite;
+    }
+
+    .photo-frame {
+      position: relative;
+      z-index: 3;
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      padding: 4px;
+      background: var(--grad);
+      box-shadow: 0 0 36px rgba(0, 242, 254, 0.35), 0 0 60px rgba(168, 85, 247, 0.25);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #141a33;
+    }
+
+    /* Orbiting skill pills */
+    .orbit-track {
+      position: absolute;
+      inset: 0;
+      animation: spin 22s linear infinite;
+    }
+
+    .orbit-stage:hover .orbit-track {
+      animation-play-state: paused;
+    }
+
+    .orbit-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: rotate(var(--angle)) translate(140px) rotate(calc(-1 * var(--angle)));
+      transform-origin: center;
+    }
+
+    .orbit-badge {
+      display: inline-block;
+      transform: translate(-50%, -50%);
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      border-radius: 999px;
+      background: rgba(13, 18, 38, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(79, 172, 254, 0.22);
+      animation: counter-spin 22s linear infinite;
+    }
+
+    .orbit-stage:hover .orbit-badge {
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-rev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes counter-spin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(-360deg); }
+    }
+
+    .hero-copy h2 {
+      font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero-copy p {
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-size: 0.98rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #dbe4ff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #06101c;
+      box-shadow: 0 8px 24px rgba(0, 242, 254, 0.25);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Animated glowing connector line between sections */
+    .flow-line {
+      width: 2px;
+      height: 52px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(0, 242, 254, 0.7), rgba(168, 85, 247, 0.7));
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.55);
+      border-radius: 999px;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.36);
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sec-head h3 {
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .sec-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--grad);
+      color: #06101c;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    /* Bento / Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(10, 14, 28, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 242, 254, 0.5);
+      box-shadow: 0 12px 30px rgba(0, 242, 254, 0.12);
+    }
+
+    .card h4 {
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid rgba(0, 242, 254, 0.28);
+      color: #baf6ff;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--cyan), var(--purple));
+      border-radius: 999px;
+    }
+
+    .t-item {
+      position: relative;
+      background: rgba(10, 14, 28, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .t-item::before {
+      content: "";
+      position: absolute;
+      left: -21px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .t-item strong {
+      display: block;
+      font-size: 0.96rem;
+    }
+
+    .t-item span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 820px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 28px 18px;
+      }
+      .chip-row, .btn-row {
+        justify-content: center;
+      }
+      .orbit-stage {
+        width: 270px;
+        height: 270px;
+      }
+      .orbit-item {
+        transform: rotate(var(--angle)) translate(122px) rotate(calc(-1 * var(--angle)));
+      }
+      .photo-frame {
+        width: 126px;
+        height: 126px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav {
+        padding: 9px 12px;
+      }
+      .nav-links {
+        gap: 10px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="wrap">
+    <nav>
+      <a href="#" class="brand-nav">SAHANA V</a>
+      <div class="nav-links">
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Internships</a>
+        <a href="#education">Education</a>
+      </div>
+    </nav>
+
+    <header class="hero-top">
+      <h1 class="hero-title">SAHANA V</h1>
+      <p class="hero-sub">MCA Student &bull; Cloud &bull; DevOps &bull; Data Analytics</p>
+    </header>
+
+    <div class="hero-card reveal show">
+      <!-- Orbiting photo section -->
+      <div class="orbit-stage" aria-label="Sahana V orbiting skills showcase">
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring ring-2"></div>
+
+        <div class="orbit-track">
+          <div class="orbit-item" style="--angle: 0deg;"><span class="orbit-badge">Python</span></div>
+          <div class="orbit-item" style="--angle: 51deg;"><span class="orbit-badge">Docker</span></div>
+          <div class="orbit-item" style="--angle: 102deg;"><span class="orbit-badge">SQL</span></div>
+          <div class="orbit-item" style="--angle: 153deg;"><span class="orbit-badge">Power BI</span></div>
+          <div class="orbit-item" style="--angle: 205deg;"><span class="orbit-badge">Java</span></div>
+          <div class="orbit-item" style="--angle: 256deg;"><span class="orbit-badge">Linux</span></div>
+          <div class="orbit-item" style="--angle: 308deg;"><span class="orbit-badge">ML</span></div>
+        </div>
+
+        <div class="photo-frame">
+          <!-- Replace photo.jpg with your own photo file uploaded to GitHub -->
+          <img
+            src="photo.jpg"
+            alt="Sahana V"
+            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect width=%22200%22 height=%22200%22 fill=%22%23141a33%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300f2fe%22 font-family=%22sans-serif%22 font-size=%2268%22 font-weight=%22bold%22>SV</text></svg>'"
+          />
+        </div>
+      </div>
+
+      <!-- Intro copy -->
+      <div class="hero-copy">
+        <h2>Hi, I&rsquo;m Sahana V</h2>
+        <p>
+          Final-year MCA student at Madurai Kamaraj University with hands-on foundations in Python, Java, SQL,
+          Power BI, Docker, Linux, and Machine Learning—focused on building clean, reliable technical solutions.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Madurai Kamaraj University</span>
+          <span class="chip">Madurai / Tiruppur, TN</span>
+          <span class="chip">Tamil &amp; English</span>
+        </div>
+        <div class="btn-row">
+          <a href="https://www.linkedin.com/in/sahana-vishwanath-445a352a8" target="_blank" rel="noopener" class="btn btn-primary">LinkedIn</a>
+          <a href="https://github.com/Sahanasahana2005" target="_blank" rel="noopener" class="btn btn-glass">GitHub</a>
+          <button type="button" class="btn btn-glass" id="copyEmail">Copy Email</button>
+          <a href="tel:+918438872034" class="btn btn-glass">+91 8438872034</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-line"></div>
+
+    <!-- Skills Bento -->
+    <section class="section reveal" id="skills">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Orbit &amp; Stack</div>
+          <h3>Technical &amp; Core Skills</h3>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h4>Cloud &amp; DevOps</h4>
+          <p>Containerized workflows and command-line environments.</p>
+          <div class="pills">
+            <span class="pill">Docker</span>
+            <span class="pill">Linux</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Data &amp; Databases</h4>
+          <p>Analytics dashboards, relational design, and ML fundamentals.</p>
+          <div class="pills">
+            <span class="pill">Power BI</span>
+            <span class="pill">Data Analytics</span>
+            <span class="pill">SQL</span>
+            <span class="pill">Database Design</span>
+            <span class="pill">Machine Learning</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Programming &amp; Web</h4>
+          <p>Object-oriented programming, web basics, and XML transforms.</p>
+          <div class="pills">
+            <span class="pill">Python</span>
+            <span class="pill">Java &amp; OOP</span>
+            <span class="pill">HTML / CSS / JS</span>
+            <span class="pill">XML / XSLT</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Soft Skills</h4>
+          <p>Consistent execution in team and solo environments.</p>
+          <div class="pills">
+            <span class="pill">Problem Solving</span>
+            <span class="pill">Debugging</span>
+            <span class="pill">Leadership</span>
+            <span class="pill">Teamwork</span>
+            <span class="pill">Quick Learner</span>
+            <span class="pill">Time Management</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow-line"></div>
+
+    <!-- Projects Showcase -->
+    <section class="section reveal" id="projects">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Showcase</div>
+          <h3>Selected Projects</h3>
+        </div>
+        <div class="filters" role="tablist" aria-label="Filter projects">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="cloud">Cloud &amp; DevOps</button>
+          <button type="button" class="filter-btn" data-filter="data">Data &amp; ML</button>
+          <button type="button" class="filter-btn" data-filter="builds">Web &amp; Core</button>
+        </div>
+      </div>
+
+      <div class="grid" id="projectGrid">
+        <article class="card" data-category="cloud">
+          <h4>Cloud &amp; DevOps Deployment</h4>
+          <p>Repeatable container setup and deployment workflow designed for consistent environments.</p>
+          <div class="pills">
+            <span class="pill">Docker</span>
+            <span class="pill">Linux</span>
+            <span class="pill">GitHub</span>
+          </div>
+        </article>
+
+        <article class="card" data-category="data">
+          <h4>Power BI Analytics Dashboard</h4>
+          <p>Structured data cleaning, SQL queries, and visual reports built during analytics work.</p>
+          <div class="pills">
+            <span class="pill">Power BI</span>
+            <span class="pill">SQL</span>
+            <span class="pill">Analytics</span>
+          </div>
+        </article>
+
+        <article class="card" data-category="data">
+          <h4>Machine Learning Pipeline</h4>
+          <p>Foundational ML workflow covering data prep, training, and evaluation steps.</p>
+          <div class="pills">
+            <span class="pill">Python</span>
+            <span class="pill">ML</span>
+          </div>
+        </article>
+
+        <article class="card" data-category="builds">
+          <h4>Java &amp; Web Applications</h4>
+          <p>Object-oriented academic software, database schemas, and interactive frontend builds.</p>
+          <div class="pills">
+            <span class="pill">Java</span>
+            <span class="pill">HTML/CSS/JS</span>
+            <span class="pill">XML/XSLT</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="flow-line"></div>
+
+    <!-- Internships & Certifications Timeline -->
+    <section class="section reveal" id="experience">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Journey</div>
+          <h3>Internships &amp; Certifications</h3>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="t-item">
+          <strong>Machine Learning Internship &amp; Training</strong>
+          <span>CODTECH IT Solutions Private Limited</span>
+        </div>
+        <div class="t-item">
+          <strong>Power BI Internship &amp; Training</strong>
+          <span>Novi Tech</span>
+        </div>
+        <div class="t-item">
+          <strong>Web Development Certification (HTML, CSS, JavaScript)</strong>
+          <span>Hands-on Coding Program</span>
+        </div>
+        <div class="t-item">
+          <strong>App Development</strong>
+          <span>CodeAlpha</span>
+        </div>
+        <div class="t-item">
+          <strong>Cyber Security</strong>
+          <span>Thiranex</span>
+        </div>
+        <div class="t-item">
+          <strong>Blockchain Technology</strong>
+          <span>DECODELABS</span>
+        </div>
+        <div class="t-item">
+          <strong>Soft Skills Development Program</strong>
+          <span>Handyman Technologies</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow-line"></div>
+
+    <!-- Education -->
+    <section class="section reveal" id="education">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">Academics</div>
+          <h3>Education</h3>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h4>Master of Computer Applications (MCA)</h4>
+          <p>Madurai Kamaraj University &bull; 2025&ndash;2027 (Pursuing) &bull; 80%</p>
+        </div>
+        <div class="card">
+          <h4>B.Sc. in Computer Science</h4>
+          <p>Michael Job College of Arts and Science for Women &bull; 2022&ndash;2025 &bull; 86%</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Sahana V &bull; s0700048@gmail.com &bull; Madurai / Tiruppur, Tamil Nadu
+    </footer>
+  </div>
+
+  <script>
+    // Copy email
+    const copyBtn = document.getElementById("copyEmail");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("s0700048@gmail.com");
+        copyBtn.textContent = "Email Copied!";
+      } catch {
+        copyBtn.textContent = "s0700048@gmail.com";
+      }
+      setTimeout(() => (copyBtn.textContent = "Copy Email"), 1800);
+    });
+
+    // Project filters
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const projectCards = document.querySelectorAll("#projectGrid .card");
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+        projectCards.forEach((card) => {
+          card.style.display = filter === "all" || card.dataset.category === filter ? "" : "none";
+        });
+      });
+    });
+
+    // Scroll reveal animation
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
