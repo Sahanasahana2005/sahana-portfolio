@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahana V — Cloud, DevOps &amp; Data Analytics</title>
+  <style>
+    :root {
+      --bg: #040711;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --neon1: #00f0ff;
+      --neon2: #a855f7;
+      --neon3: #f43f5e;
+      --grad: linear-gradient(125deg, var(--neon1), var(--neon2), var(--neon3));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animated matrix / telemetry particle canvas */
+    #hudCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle technical grid + sweep beam */
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse at 50% 30%, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.25));
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.25));
+    }
+
+    .scroll-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 60;
+    }
+
+    .scroll-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad);
+      transition: width 0.08s linear;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+
+    .floating-nav {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      margin-bottom: 26px;
+      border-radius: 999px;
+      background: rgba(6, 12, 28, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-logo {
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+    }
+
+    .nav-menu a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--neon1);
+    }
+
+    .title-banner {
+      text-align: center;
+      padding: 8px 6px 6px;
+    }
+
+    .title-banner h1 {
+      font-size: clamp(2.5rem, 8vw, 4.7rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.05;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .title-banner p {
+      margin-top: 8px;
+      font-size: clamp(0.8rem, 2.2vw, 0.96rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    /* Hero with hexagonal/prism clip portrait + rotating HUD reticle + floating skill pills */
+    .hero-panel {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      align-items: center;
+      padding: 16px 6px;
+    }
+
+    .reticle-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      max-width: 465px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .wing-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wing-col.left .skill-orb:nth-child(odd) {
+      align-self: flex-start;
+      animation: driftUp 4.1s ease-in-out infinite alternate;
+    }
+    .wing-col.left .skill-orb:nth-child(even) {
+      align-self: flex-end;
+      animation: driftDown 4.7s ease-in-out infinite alternate;
+    }
+    .wing-col.right .skill-orb:nth-child(odd) {
+      align-self: flex-end;
+      animation: driftDown 4.3s ease-in-out infinite alternate;
+    }
+    .wing-col.right .skill-orb:nth-child(even) {
+      align-self: flex-start;
+      animation: driftUp 4.9s ease-in-out infinite alternate;
+    }
+
+    .skill-orb {
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #f8fafc;
+      background: rgba(6, 12, 28, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(0, 240, 255, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .skill-orb:hover {
+      border-color: var(--neon3);
+    }
+
+    @keyframes driftUp {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(4px); }
+    }
+    @keyframes driftDown {
+      from { transform: translateY(4px); }
+      to { transform: translateY(-4px); }
+    }
+
+    /* Unique chamfered polygon / morphing clip portrait with rotating HUD ticks */
+    .hud-portrait-box {
+      position: relative;
+      width: 186px;
+      height: 206px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .hud-ring {
+      position: absolute;
+      inset: -8px;
+      width: calc(100% + 16px);
+      height: calc(100% + 16px);
+      pointer-events: none;
+      animation: rotateHud 20s linear infinite;
+    }
+
+    @keyframes rotateHud {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .polygon-photo {
+      position: relative;
+      width: 164px;
+      height: 186px;
+      clip-path: polygon(16% 2%, 84% 2%, 98% 22%, 98% 78%, 84% 98%, 16% 98%, 2% 78%, 2% 22%);
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.9);
+      filter: drop-shadow(0 0 22px rgba(0, 240, 255, 0.28));
+      transition: transform 0.3s ease;
+    }
+
+    .polygon-photo:hover {
+      transform: scale(1.04);
+    }
+
+    .polygon-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .mca-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      color: #a5f3fc;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--neon1);
+      box-shadow: 0 0 10px var(--neon1);
+      animation: blinkDot 1.7s infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+
+    .profile-copy h2 {
+      font-size: clamp(1.7rem, 3.4vw, 2.25rem);
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .profile-copy p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .badge-item {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-action {
+      background: var(--grad);
+      color: #040711;
+    }
+
+    .secondary-action {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .bus-divider {
+      width: 100%;
+      height: 54px;
+      display: block;
+      margin: 4px auto;
+    }
+
+    .bus-divider path {
+      fill: none;
+      stroke: url(#busGrad);
+      stroke-width: 2;
+      stroke-dasharray: 6 6;
+      animation: pulseDash 6s linear infinite;
+    }
+
+    @keyframes pulseDash {
+      to { stroke-dashoffset: -120; }
+    }
+
+    .section-block {
+      padding: 16px 4px;
+    }
+
+    .section-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .section-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon1);
+      margin-bottom: 2px;
+    }
+
+    .section-top h3 {
+      font-size: 1.38rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--grad);
+      color: #040711;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    /* Skills */
+    .skill-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 20px;
+    }
+
+    .matrix-col h4 {
+      font-size: 1rem;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+    }
+
+    .matrix-col p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .floating-skill {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: #e2e8f0;
+      animation: floatWave 4.5s ease-in-out infinite alternate;
+    }
+
+    .floating-skill:nth-child(even) {
+      background: rgba(168, 85, 247, 0.09);
+      border-color: rgba(168, 85, 247, 0.35);
+      animation-direction: alternate-reverse;
+    }
+
+    .tech-pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    /* Floating repositories */
+    .repo-stream {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .repo-float {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(150deg, rgba(15, 23, 42, 0.72), rgba(6, 12, 28, 0.42));
+      border-left: 3px solid var(--neon1);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: floatWave 5.2s ease-in-out infinite alternate;
+    }
+
+    .repo-float:nth-child(3n+2) {
+      border-left-color: var(--neon2);
+      animation-delay: -1.4s;
+    }
+
+    .repo-float:nth-child(3n) {
+      border-left-color: var(--neon3);
+      animation-delay: -2.8s;
+    }
+
+    .repo-float:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42), 0 0 16px rgba(0, 240, 255, 0.14);
+    }
+
+    .repo-float h4 {
+      font-size: 0.96rem;
+      color: #f8fafc;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+
+    .repo-float p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .repo-href {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--neon1);
+      text-decoration: none;
+    }
+
+    .repo-href:hover {
+      text-decoration: underline;
+    }
+
+    /* Floating internships, certifications & education */
+    .float-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .float-entry {
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: rgba(6, 12, 28, 0.65);
+      border-bottom: 2px solid var(--neon1);
+      transition: transform 0.25s ease;
+      animation: floatWave 4.9s ease-in-out infinite alternate;
+    }
+
+    .float-entry:nth-child(even) {
+      border-bottom-color: var(--neon2);
+      animation-direction: alternate-reverse;
+    }
+
+    .float-entry:hover {
+      transform: translateY(-4px);
+    }
+
+    @keyframes floatWave {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-5px); }
+    }
+
+    .float-entry strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #f8fafc;
+    }
+
+    .float-entry span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-up.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    @media (max-width: 860px) {
+      .hero-panel {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .badges, .actions {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .reticle-stage {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .wing-col {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .wing-col .skill-orb {
+        align-self: center !important;
+      }
+      .hud-portrait-box {
+        width: 176px;
+        height: 196px;
+      }
+      .polygon-photo {
+        width: 156px;
+        height: 176px;
+      }
+      .nav-menu {
+        gap: 10px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hudCanvas" aria-hidden="true"></canvas>
+  <div class="cyber-grid" aria-hidden="true"></div>
+
+  <div class="scroll-bar">
+    <div class="scroll-fill" id="scrollFill"></div>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.78" />
+        <stop offset="50%" stop-color="#a855f7" stop-opacity="0.78" />
+        <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.78" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="container">
+    <nav class="floating-nav">
+      <a href="#" class="brand-logo">SAHANA V</a>
+      <div class="nav-menu">
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+      </div>
+    </nav>
+
+    <header class="title-banner">
+      <h1>SAHANA V</h1>
+      <p>MCA Student &bull; Cloud &bull; DevOps &bull; Data Analytics</p>
+    </header>
+
+    <section class="hero-panel fade-up show">
+      <div class="reticle-stage">
+        <div class="wing-col left">
+          <span class="skill-orb">Docker</span>
+          <span class="skill-orb">CI/CD</span>
+          <span class="skill-orb">Solidity</span>
+          <span class="skill-orb">Linux</span>
+        </div>
+
+        <div class="hud-portrait-box">
+          <svg class="hud-ring" viewBox="0 0 200 220">
+            <circle cx="100" cy="110" r="92" fill="none" stroke="rgba(0,240,255,0.35)" stroke-width="1.4" stroke-dasharray="10 8" />
+            <circle cx="100" cy="110" r="84" fill="none" stroke="rgba(168,85,247,0.32)" stroke-width="1.1" stroke-dasharray="3 9" />
+          </svg>
+          <div class="polygon-photo">
+            <img
+              src="photo.jpg"
+              alt="Sahana V"
+              onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 220%22><rect width=%22200%22 height=%22220%22 fill=%22%23060c1c%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300f0ff%22 font-family=%22sans-serif%22 font-size=%2268%22 font-weight=%22bold%22>SV</text></svg>'"
+            />
+          </div>
+        </div>
+
+        <div class="wing-col right">
+          <span class="skill-orb">MySQL</span>
+          <span class="skill-orb">Python</span>
+          <span class="skill-orb">Blockchain</span>
+          <span class="skill-orb">Monitoring</span>
+        </div>
+      </div>
+
+      <div class="profile-copy">
+        <span class="mca-tag"><span class="live-dot"></span>MCA Student</span>
+        <h2>Hi, I&rsquo;m Sahana V</h2>
+        <p>
+          Final-year MCA student at Madurai Kamaraj University building practical systems across Cloud, DevOps,
+          MySQL, and Blockchain.
+        </p>
+        <div class="badges">
+          <span class="badge-item">Madurai Kamaraj University</span>
+          <span class="badge-item">Tamil Nadu, India</span>
+          <span class="badge-item">Tamil &amp; English</span>
+        </div>
+        <div class="actions">
+          <a href="https://www.linkedin.com/in/sahana-vishwanath-445a352a8" target="_blank" rel="noopener" class="action-btn primary-action">LinkedIn</a>
+          <a href="https://github.com/Sahanasahana2005" target="_blank" rel="noopener" class="action-btn secondary-action">GitHub</a>
+          <button type="button" class="action-btn secondary-action" id="copyMail">Copy Email</button>
+          <a href="tel:+918438872034" class="action-btn secondary-action">+91 8438872034</a>
+        </div>
+      </div>
+    </section>
+
+    <svg class="bus-divider" viewBox="0 0 1000 56" preserveAspectRatio="none">
+      <path d="M 500 0 C 500 28, 220 28, 220 56" />
+      <path d="M 500 0 C 500 28, 780 28, 780 56" />
+    </svg>
+
+    <section class="section-block fade-up" id="skills">
+      <div class="section-top">
+        <div>
+          <div class="section-kicker">Technical Stack</div>
+          <h3>Skills &amp; Capabilities</h3>
+        </div>
+      </div>
+      <div class="skill-matrix">
+        <div class="matrix-col">
+          <h4>Cloud &amp; DevOps</h4>
+          <p>Containerization, CI/CD pipelines, monitoring workflows, and deployment setups.</p>
+          <div class="chip-wrap">
+            <span class="floating-skill">Docker</span>
+            <span class="floating-skill">Dockerfile</span>
+            <span class="floating-skill">CI/CD</span>
+            <span class="floating-skill">Monitoring</span>
+          </div>
+        </div>
+        <div class="matrix-col">
+          <h4>Blockchain &amp; Smart Contracts</h4>
+          <p>Decentralized voting, token wallet contracts, and NFT metadata structures.</p>
+          <div class="chip-wrap">
+            <span class="floating-skill">Solidity</span>
+            <span class="floating-skill">ERC-20</span>
+            <span class="floating-skill">NFT Metadata</span>
+          </div>
+        </div>
+        <div class="matrix-col">
+          <h4>Databases &amp; Programming</h4>
+          <p>MySQL database systems, backup/security schemas, and Python scripting.</p>
+          <div class="chip-wrap">
+            <span class="floating-skill">MySQL</span>
+            <span class="floating-skill">SQL</span>
+            <span class="floating-skill">Python</span>
+            <span class="floating-skill">Database Design</span>
+          </div>
+        </div>
+        <div class="matrix-col">
+          <h4>Strengths</h4>
+          <p>Analytical debugging, structured planning, and collaborative execution.</p>
+          <div class="chip-wrap">
+            <span class="floating-skill">Problem Solving</span>
+            <span class="floating-skill">Debugging</span>
+            <span class="floating-skill">Leadership</span>
+            <span class="floating-skill">Teamwork</span>
+            <span class="floating-skill">Quick Learner</span>
+            <span class="floating-skill">Time Management</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <svg class="bus-divider" viewBox="0 0 1000 56" preserveAspectRatio="none">
+      <path d="M 220 0 C 220 28, 500 28, 500 56" />
+      <path d="M 780 0 C 780 28, 500 28, 500 56" />
+    </svg>
+
+    <section class="section-block fade-up" id="projects">
+      <div class="section-top">
+        <div>
+          <div class="section-kicker">GitHub Repositories</div>
+          <h3>Projects</h3>
+        </div>
+        <div class="filter-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-cat="all">All</button>
+          <button type="button" class="tab-btn" data-cat="cloud">Cloud &amp; DevOps</button>
+          <button type="button" class="tab-btn" data-cat="db">MySQL &amp; Data</button>
+          <button type="button" class="tab-btn" data-cat="blockchain">Blockchain</button>
+        </div>
+      </div>
+
+      <div class="repo-stream" id="repoStream">
+        <article class="repo-float" data-cat="cloud">
+          <h4>cloud-devops-capstone-project</h4>
+          <p>Cloud and DevOps capstone project built with Python for deployment workflows.</p>
+          <div class="chip-wrap"><span class="tech-pill">Python</span><span class="tech-pill">Cloud</span><span class="tech-pill">DevOps</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/cloud-devops-capstone-project" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="cloud">
+          <h4>devops-cicd-monitoring-demo</h4>
+          <p>CI/CD pipeline and monitoring demonstration workflow built with Python.</p>
+          <div class="chip-wrap"><span class="tech-pill">Python</span><span class="tech-pill">CI/CD</span><span class="tech-pill">Monitoring</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/devops-cicd-monitoring-demo" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="cloud">
+          <h4>docker-containerization-demo</h4>
+          <p>Containerized application setup using Dockerfile for reproducible environments.</p>
+          <div class="chip-wrap"><span class="tech-pill">Dockerfile</span><span class="tech-pill">Docker</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/docker-containerization-demo" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="db">
+          <h4>Hotel-booking-database</h4>
+          <p>Hotel Booking Database System using MySQL for rooms, customers, reservations, payments, reports, and security.</p>
+          <div class="chip-wrap"><span class="tech-pill">MySQL</span><span class="tech-pill">MIT License</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/Hotel-booking-database" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="db">
+          <h4>employee-payroll-database</h4>
+          <p>Employee Payroll Database System using MySQL for employee records, salary, payroll reports, attendance, and security.</p>
+          <div class="chip-wrap"><span class="tech-pill">MySQL</span><span class="tech-pill">MIT License</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/employee-payroll-database" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="db">
+          <h4>Student-grading-system</h4>
+          <p>Student grading system using MySQL for student records, marks, grades, reports, backup, and database security.</p>
+          <div class="chip-wrap"><span class="tech-pill">MySQL</span><span class="tech-pill">MIT License</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/Student-grading-system" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="blockchain">
+          <h4>Decentralized-Voting</h4>
+          <p>Blockchain-based decentralized voting smart contract project written in Solidity.</p>
+          <div class="chip-wrap"><span class="tech-pill">Solidity</span><span class="tech-pill">Blockchain</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/Decentralized-Voting" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="blockchain">
+          <h4>erc20-token-wallet</h4>
+          <p>ERC-20 token wallet smart contract project implemented with Solidity.</p>
+          <div class="chip-wrap"><span class="tech-pill">Solidity</span><span class="tech-pill">ERC-20</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/erc20-token-wallet" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="blockchain">
+          <h4>nft-metadata-project</h4>
+          <p>NFT metadata smart contract and structure project built in Solidity.</p>
+          <div class="chip-wrap"><span class="tech-pill">Solidity</span><span class="tech-pill">NFT</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/nft-metadata-project" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float" data-cat="blockchain">
+          <h4>state-management-offline-storage</h4>
+          <p>Client state management and offline storage project repository on GitHub.</p>
+          <div class="chip-wrap"><span class="tech-pill">State</span><span class="tech-pill">Offline Storage</span></div>
+          <a class="repo-href" href="https://github.com/Sahanasahana2005/state-management-offline-storage" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <svg class="bus-divider" viewBox="0 0 1000 56" preserveAspectRatio="none">
+      <path d="M 500 0 C 500 28, 320 28, 320 56" />
+      <path d="M 500 0 C 500 28, 680 28, 680 56" />
+    </svg>
+
+    <section class="section-block fade-up" id="experience">
+      <div class="section-top">
+        <div>
+          <div class="section-kicker">Training</div>
+          <h3>Internships &amp; Certifications</h3>
+        </div>
+      </div>
+      <div class="float-items">
+        <div class="float-entry">
+          <strong>Machine Learning Internship &amp; Training</strong>
+          <span>CODTECH IT Solutions Private Limited</span>
+        </div>
+        <div class="float-entry">
+          <strong>Power BI Internship &amp; Training</strong>
+          <span>Novi Tech</span>
+        </div>
+        <div class="float-entry">
+          <strong>Web Development Certification</strong>
+          <span>HTML, CSS, JavaScript</span>
+        </div>
+        <div class="float-entry">
+          <strong>App Development</strong>
+          <span>CodeAlpha</span>
+        </div>
+        <div class="float-entry">
+          <strong>Cyber Security</strong>
+          <span>Thiranex</span>
+        </div>
+        <div class="float-entry">
+          <strong>Blockchain Technology</strong>
+          <span>DECODELABS</span>
+        </div>
+        <div class="float-entry">
+          <strong>Soft Skills Development Program</strong>
+          <span>Handyman Technologies</span>
+        </div>
+      </div>
+    </section>
+
+    <svg class="bus-divider" viewBox="0 0 1000 56" preserveAspectRatio="none">
+      <path d="M 500 0 L 500 56" />
+    </svg>
+
+    <section class="section-block fade-up" id="education">
+      <div class="section-top">
+        <div>
+          <div class="section-kicker">Academics</div>
+          <h3>Education</h3>
+        </div>
+      </div>
+      <div class="float-items">
+        <div class="float-entry">
+          <strong>MCA &mdash; Madurai Kamaraj University</strong>
+          <span>2025&ndash;2027 (Pursuing) &bull; 80%</span>
+        </div>
+        <div class="float-entry">
+          <strong>B.Sc. Computer Science</strong>
+          <span>Michael Job College of Arts and Science for Women &bull; 2022&ndash;2025 &bull; 86%</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Sahana V &bull; s0700048@gmail.com &bull; Madurai / Tiruppur, Tamil Nadu
+    </footer>
+  </div>
+
+  <script>
+    /* Falling binary / telemetry data streams + mesh links */
+    const canvas = document.getElementById("hudCanvas");
+    const ctx = canvas.getContext("2d");
+    let drops = [];
+    const chars = ["0", "1", "01", "10", "SYS", "OPS"];
+
+    function initHudCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cols = Math.min(36, Math.max(14, Math.floor(canvas.width / 46)));
+      drops = Array.from({ length: cols }, (_, i) => ({
+        x: (i + 0.5) * (canvas.width / cols),
+        y: Math.random() * canvas.height,
+        speed: 0.7 + Math.random() * 1.1,
+        text: chars[Math.floor(Math.random() * chars.length)],
+        alpha: 0.14 + Math.random() * 0.18
+      }));
+    }
+
+    function drawHud() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      for (let i = 0; i < drops.length; i++) {
+        const d = drops[i];
+        d.y += d.speed;
+        if (d.y > canvas.height + 20) {
+          d.y = -20;
+          d.text = chars[Math.floor(Math.random() * chars.length)];
+        }
+        ctx.fillStyle = `rgba(0, 240, 255, ${d.alpha})`;
+        ctx.fillText(d.text, d.x, d.y);
+      }
+      requestAnimationFrame(drawHud);
+    }
+
+    initHudCanvas();
+    drawHud();
+    window.addEventListener("resize", initHudCanvas);
+
+    const scrollFill = document.getElementById("scrollFill");
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      scrollFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+
+    const copyBtn = document.getElementById("copyMail");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("s0700048@gmail.com");
+        copyBtn.textContent = "Copied!";
+      } catch {
+        copyBtn.textContent = "s0700048@gmail.com";
+      }
+      setTimeout(() => (copyBtn.textContent = "Copy Email"), 1800);
+    });
+
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const repoCards = document.querySelectorAll("#repoStream .repo-float");
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.cat;
+        repoCards.forEach((card) => {
+          card.style.display = cat === "all" || card.dataset.cat === cat ? "" : "none";
+        });
+      });
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("show");
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".fade-up").forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
