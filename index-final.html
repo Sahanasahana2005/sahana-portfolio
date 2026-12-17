@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahana V — Cloud, DevOps &amp; Data Analytics</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --text: #f5f7fc;
+      --muted: #a7b4cf;
+      --c1: #38bdf8;
+      --c2: #a855f7;
+      --c3: #ec4899;
+      --grad: linear-gradient(125deg, var(--c1), var(--c2), var(--c3));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Technical canvas background (grid + subtle telemetry nodes) */
+    #techCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .tech-grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.28));
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.28));
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 60;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad);
+      transition: width 0.08s linear;
+    }
+
+    .blur-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(115px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: var(--c1);
+      top: -90px;
+      left: -80px;
+      animation: driftOrb 16s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: var(--c2);
+      top: 40%;
+      right: -110px;
+      animation: driftOrb 20s ease-in-out infinite alternate-reverse;
+    }
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      background: var(--c3);
+      bottom: -90px;
+      left: 20%;
+      animation: driftOrb 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(24px, -20px) scale(1.07); }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 90px;
+    }
+
+    .topnav {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      margin-bottom: 24px;
+      background: rgba(8, 13, 25, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 999px;
+    }
+
+    .brand-mark {
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+    }
+
+    .nav-items a {
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-items a:hover {
+      color: var(--text);
+    }
+
+    .hero-header {
+      text-align: center;
+      padding: 6px 8px 4px;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(2.4rem, 7.5vw, 4.35rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.06;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-header p {
+      margin-top: 8px;
+      font-size: clamp(0.8rem, 2.2vw, 0.96rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Frameless organic morphing blob portrait + flanked floating skill chips */
+    .hero-stage {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      align-items: center;
+      padding: 18px 8px;
+    }
+
+    .float-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      max-width: 450px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-column.left .skill-float-chip:nth-child(odd) {
+      align-self: flex-start;
+      animation: skillFloatA 4.2s ease-in-out infinite alternate;
+    }
+    .side-column.left .skill-float-chip:nth-child(even) {
+      align-self: flex-end;
+      animation: skillFloatB 4.8s ease-in-out infinite alternate;
+    }
+    .side-column.right .skill-float-chip:nth-child(odd) {
+      align-self: flex-end;
+      animation: skillFloatB 4.4s ease-in-out infinite alternate;
+    }
+    .side-column.right .skill-float-chip:nth-child(even) {
+      align-self: flex-start;
+      animation: skillFloatA 5s ease-in-out infinite alternate;
+    }
+
+    .skill-float-chip {
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text);
+      background: rgba(11, 18, 36, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .skill-float-chip:hover {
+      border-color: var(--c3);
+    }
+
+    @keyframes skillFloatA {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(4px); }
+    }
+    @keyframes skillFloatB {
+      from { transform: translateY(4px); }
+      to { transform: translateY(-4px); }
+    }
+
+    .organic-portrait-wrap {
+      position: relative;
+      width: 178px;
+      height: 196px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .orbital-svg {
+      position: absolute;
+      inset: -10px;
+      width: calc(100% + 20px);
+      height: calc(100% + 20px);
+      pointer-events: none;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .organic-frame {
+      position: relative;
+      width: 162px;
+      height: 180px;
+      clip-path: url(#organicBlobClip);
+      overflow: hidden;
+      background: rgba(16, 23, 45, 0.85);
+      filter: drop-shadow(0 16px 28px rgba(56, 189, 248, 0.24));
+      transition: transform 0.35s ease;
+    }
+
+    .organic-frame:hover {
+      transform: scale(1.03);
+    }
+
+    .organic-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #bae6fd;
+    }
+
+    .bio-block h2 {
+      font-size: clamp(1.65rem, 3.4vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .bio-block p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .info-pill {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #dde5f7;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #070b14;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .connector {
+      width: 100%;
+      height: 58px;
+      display: block;
+      margin: 4px auto;
+    }
+
+    .connector path {
+      fill: none;
+      stroke: url(#gradStroke);
+      stroke-width: 2;
+      stroke-dasharray: 6 6;
+    }
+
+    .clean-section {
+      padding: 14px 4px;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--c1);
+      margin-bottom: 2px;
+    }
+
+    .sec-head h3 {
+      font-size: 1.36rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill.active,
+    .filter-pill:hover {
+      background: var(--grad);
+      color: #070b14;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    /* Skills section */
+    .skill-clusters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .cluster-stream h4 {
+      font-size: 0.98rem;
+      color: #e2e8f8;
+      margin-bottom: 6px;
+    }
+
+    .cluster-stream p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .floating-skill-tag {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e8eefb;
+      animation: gentleFloat 4.6s ease-in-out infinite alternate;
+    }
+
+    .floating-skill-tag:nth-child(even) {
+      border-color: rgba(168, 85, 247, 0.3);
+      animation-direction: alternate-reverse;
+    }
+
+    .mini-chip {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #dce4f7;
+    }
+
+    /* Repository items gently floating without heavy boxes */
+    .repo-float-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .repo-float-item {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(11, 18, 36, 0.52);
+      border-left: 2px solid rgba(56, 189, 248, 0.55);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      animation: gentleFloat 5.2s ease-in-out infinite alternate;
+    }
+
+    .repo-float-item:nth-child(3n+2) {
+      border-left-color: rgba(168, 85, 247, 0.6);
+      animation-delay: -1.4s;
+    }
+
+    .repo-float-item:nth-child(3n) {
+      border-left-color: rgba(236, 72, 153, 0.6);
+      animation-delay: -2.8s;
+    }
+
+    .repo-float-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .repo-float-item h4 {
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+
+    .repo-float-item p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .repo-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--c1);
+      text-decoration: none;
+    }
+
+    .repo-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Internships, Certifications & Education gently floating */
+    .decent-float-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .decent-float-item {
+      padding: 10px 15px;
+      border-radius: 16px;
+      background: rgba(11, 18, 36, 0.5);
+      border-bottom: 2px solid rgba(56, 189, 248, 0.45);
+      transition: transform 0.25s ease;
+      animation: gentleFloat 5s ease-in-out infinite alternate;
+    }
+
+    .decent-float-item:nth-child(even) {
+      border-bottom-color: rgba(168, 85, 247, 0.5);
+      animation-direction: alternate-reverse;
+    }
+
+    .decent-float-item:hover {
+      transform: translateY(-4px);
+    }
+
+    @keyframes gentleFloat {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-4px); }
+    }
+
+    .decent-float-item strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .decent-float-item span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-on-scroll.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 860px) {
+      .hero-stage {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .pill-row, .action-row {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .float-stage {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .side-column {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .side-column .skill-float-chip {
+        align-self: center !important;
+      }
+      .organic-portrait-wrap {
+        width: 168px;
+        height: 186px;
+      }
+      .organic-frame {
+        width: 152px;
+        height: 170px;
+      }
+      .nav-items {
+        gap: 10px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="techCanvas" aria-hidden="true"></canvas>
+  <div class="tech-grid-overlay" aria-hidden="true"></div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="blur-orb orb-1"></div>
+  <div class="blur-orb orb-2"></div>
+  <div class="blur-orb orb-3"></div>
+
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <clipPath id="organicBlobClip" clipPathUnits="objectBoundingBox">
+        <path id="morphBlobPath" d="M0.52,0.04 C0.76,0.03,0.96,0.22,0.97,0.48 C0.98,0.74,0.80,0.97,0.52,0.97 C0.24,0.97,0.03,0.77,0.03,0.50 C0.03,0.23,0.28,0.05,0.52,0.04 Z" />
+      </clipPath>
+      <linearGradient id="gradStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" />
+        <stop offset="50%" stop-color="#a855f7" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#ec4899" stop-opacity="0.72" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="shell">
+    <nav class="topnav">
+      <a href="#" class="brand-mark">SAHANA V</a>
+      <div class="nav-items">
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+      </div>
+    </nav>
+
+    <header class="hero-header">
+      <h1>SAHANA V</h1>
+      <p>MCA Student &bull; Cloud &bull; DevOps &bull; Data Analytics</p>
+    </header>
+
+    <section class="hero-stage reveal-on-scroll in-view">
+      <div class="float-stage" aria-label="Sahana V organic morphing portrait flanked by floating skills">
+        <div class="side-column left">
+          <span class="skill-float-chip">Docker</span>
+          <span class="skill-float-chip">CI/CD</span>
+          <span class="skill-float-chip">Solidity</span>
+          <span class="skill-float-chip">Linux</span>
+        </div>
+
+        <div class="organic-portrait-wrap">
+          <svg class="orbital-svg" viewBox="0 0 200 220">
+            <ellipse cx="100" cy="110" rx="88" ry="98" fill="none" stroke="rgba(56,189,248,0.34)" stroke-width="1.5" stroke-dasharray="7 9" />
+            <ellipse cx="100" cy="110" rx="95" ry="84" fill="none" stroke="rgba(168,85,247,0.28)" stroke-width="1.2" stroke-dasharray="4 11" />
+          </svg>
+          <div class="organic-frame">
+            <img
+              src="photo.jpg"
+              alt="Sahana V"
+              onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 220%22><rect width=%22200%22 height=%22220%22 fill=%22%2310162a%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2338bdf8%22 font-family=%22sans-serif%22 font-size=%2268%22 font-weight=%22bold%22>SV</text></svg>'"
+            />
+          </div>
+        </div>
+
+        <div class="side-column right">
+          <span class="skill-float-chip">MySQL</span>
+          <span class="skill-float-chip">Python</span>
+          <span class="skill-float-chip">Blockchain</span>
+          <span class="skill-float-chip">Monitoring</span>
+        </div>
+      </div>
+
+      <div class="bio-block">
+        <span class="role-badge">MCA Student</span>
+        <h2>Hi, I&rsquo;m Sahana V</h2>
+        <p>
+          Final-year MCA student at Madurai Kamaraj University building practical projects in Cloud, DevOps,
+          MySQL, and Blockchain.
+        </p>
+        <div class="pill-row">
+          <span class="info-pill">Madurai Kamaraj University</span>
+          <span class="info-pill">Tamil Nadu, India</span>
+          <span class="info-pill">Tamil &amp; English</span>
+        </div>
+        <div class="action-row">
+          <a href="https://www.linkedin.com/in/sahana-vishwanath-445a352a8" target="_blank" rel="noopener" class="btn btn-primary">LinkedIn</a>
+          <a href="https://github.com/Sahanasahana2005" target="_blank" rel="noopener" class="btn btn-secondary">GitHub</a>
+          <button type="button" class="btn btn-secondary" id="copyMailBtn">Copy Email</button>
+          <a href="tel:+918438872034" class="btn btn-secondary">+91 8438872034</a>
+        </div>
+      </div>
+    </section>
+
+    <svg class="connector" viewBox="0 0 1000 60" preserveAspectRatio="none">
+      <path d="M 500 0 C 500 30, 220 30, 220 60" />
+      <path d="M 500 0 C 500 30, 780 30, 780 60" />
+    </svg>
+
+    <section class="clean-section reveal-on-scroll" id="skills">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Core Stack</div>
+          <h3>Skills &amp; Capabilities</h3>
+        </div>
+      </div>
+      <div class="skill-clusters">
+        <div class="cluster-stream">
+          <h4>Cloud &amp; DevOps</h4>
+          <p>Containerization, CI/CD workflows, monitoring demos, and deployment pipelines.</p>
+          <div class="tag-list">
+            <span class="floating-skill-tag">Docker</span>
+            <span class="floating-skill-tag">Dockerfile</span>
+            <span class="floating-skill-tag">CI/CD</span>
+            <span class="floating-skill-tag">Monitoring</span>
+          </div>
+        </div>
+        <div class="cluster-stream">
+          <h4>Blockchain &amp; Smart Contracts</h4>
+          <p>Decentralized voting, token wallet concepts, and NFT metadata projects.</p>
+          <div class="tag-list">
+            <span class="floating-skill-tag">Solidity</span>
+            <span class="floating-skill-tag">ERC-20</span>
+            <span class="floating-skill-tag">NFT Metadata</span>
+          </div>
+        </div>
+        <div class="cluster-stream">
+          <h4>Databases &amp; Programming</h4>
+          <p>Relational MySQL systems, security/backup schemas, and Python scripting.</p>
+          <div class="tag-list">
+            <span class="floating-skill-tag">MySQL</span>
+            <span class="floating-skill-tag">SQL</span>
+            <span class="floating-skill-tag">Python</span>
+            <span class="floating-skill-tag">Database Design</span>
+          </div>
+        </div>
+        <div class="cluster-stream">
+          <h4>Strengths</h4>
+          <p>Structured troubleshooting and steady delivery.</p>
+          <div class="tag-list">
+            <span class="floating-skill-tag">Problem Solving</span>
+            <span class="floating-skill-tag">Debugging</span>
+            <span class="floating-skill-tag">Leadership</span>
+            <span class="floating-skill-tag">Teamwork</span>
+            <span class="floating-skill-tag">Quick Learner</span>
+            <span class="floating-skill-tag">Time Management</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <svg class="connector" viewBox="0 0 1000 60" preserveAspectRatio="none">
+      <path d="M 220 0 C 220 30, 500 30, 500 60" />
+      <path d="M 780 0 C 780 30, 500 30, 500 60" />
+    </svg>
+
+    <section class="clean-section reveal-on-scroll" id="projects">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">GitHub Repositories</div>
+          <h3>Projects</h3>
+        </div>
+        <div class="filter-bar" role="tablist">
+          <button type="button" class="filter-pill active" data-cat="all">All</button>
+          <button type="button" class="filter-pill" data-cat="cloud">Cloud &amp; DevOps</button>
+          <button type="button" class="filter-pill" data-cat="db">MySQL &amp; Data</button>
+          <button type="button" class="filter-pill" data-cat="blockchain">Blockchain</button>
+        </div>
+      </div>
+
+      <div class="repo-float-grid" id="projectsGrid">
+        <article class="repo-float-item" data-cat="cloud">
+          <h4>cloud-devops-capstone-project</h4>
+          <p>Cloud and DevOps capstone project built with Python for deployment workflows.</p>
+          <div class="tag-list"><span class="mini-chip">Python</span><span class="mini-chip">Cloud</span><span class="mini-chip">DevOps</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/cloud-devops-capstone-project" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="cloud">
+          <h4>devops-cicd-monitoring-demo</h4>
+          <p>CI/CD pipeline and monitoring demonstration workflow built with Python.</p>
+          <div class="tag-list"><span class="mini-chip">Python</span><span class="mini-chip">CI/CD</span><span class="mini-chip">Monitoring</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/devops-cicd-monitoring-demo" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="cloud">
+          <h4>docker-containerization-demo</h4>
+          <p>Containerized application setup using Dockerfile for reproducible environments.</p>
+          <div class="tag-list"><span class="mini-chip">Dockerfile</span><span class="mini-chip">Docker</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/docker-containerization-demo" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="db">
+          <h4>Hotel-booking-database</h4>
+          <p>Hotel Booking Database System using MySQL for rooms, customers, reservations, payments, reports, and security.</p>
+          <div class="tag-list"><span class="mini-chip">MySQL</span><span class="mini-chip">MIT License</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/Hotel-booking-database" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="db">
+          <h4>employee-payroll-database</h4>
+          <p>Employee Payroll Database System using MySQL for employee records, salary, payroll reports, attendance, and security.</p>
+          <div class="tag-list"><span class="mini-chip">MySQL</span><span class="mini-chip">MIT License</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/employee-payroll-database" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="db">
+          <h4>Student-grading-system</h4>
+          <p>Student grading system using MySQL for student records, marks, grades, reports, backup, and database security.</p>
+          <div class="tag-list"><span class="mini-chip">MySQL</span><span class="mini-chip">MIT License</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/Student-grading-system" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="blockchain">
+          <h4>Decentralized-Voting</h4>
+          <p>Blockchain-based decentralized voting smart contract project written in Solidity.</p>
+          <div class="tag-list"><span class="mini-chip">Solidity</span><span class="mini-chip">Blockchain</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/Decentralized-Voting" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="blockchain">
+          <h4>erc20-token-wallet</h4>
+          <p>ERC-20 token wallet smart contract project implemented with Solidity.</p>
+          <div class="tag-list"><span class="mini-chip">Solidity</span><span class="mini-chip">ERC-20</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/erc20-token-wallet" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="blockchain">
+          <h4>nft-metadata-project</h4>
+          <p>NFT metadata smart contract and structure project built in Solidity.</p>
+          <div class="tag-list"><span class="mini-chip">Solidity</span><span class="mini-chip">NFT</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/nft-metadata-project" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+
+        <article class="repo-float-item" data-cat="blockchain">
+          <h4>state-management-offline-storage</h4>
+          <p>Client state management and offline storage project repository on GitHub.</p>
+          <div class="tag-list"><span class="mini-chip">State</span><span class="mini-chip">Offline Storage</span></div>
+          <a class="repo-link" href="https://github.com/Sahanasahana2005/state-management-offline-storage" target="_blank" rel="noopener">View Repo &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <svg class="connector" viewBox="0 0 1000 60" preserveAspectRatio="none">
+      <path d="M 500 0 C 500 30, 320 30, 320 60" />
+      <path d="M 500 0 C 500 30, 680 30, 680 60" />
+    </svg>
+
+    <section class="clean-section reveal-on-scroll" id="experience">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Training</div>
+          <h3>Internships &amp; Certifications</h3>
+        </div>
+      </div>
+      <div class="decent-float-cloud">
+        <div class="decent-float-item">
+          <strong>Machine Learning Internship &amp; Training</strong>
+          <span>CODTECH IT Solutions Private Limited</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>Power BI Internship &amp; Training</strong>
+          <span>Novi Tech</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>Web Development Certification</strong>
+          <span>HTML, CSS, JavaScript</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>App Development</strong>
+          <span>CodeAlpha</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>Cyber Security</strong>
+          <span>Thiranex</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>Blockchain Technology</strong>
+          <span>DECODELABS</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>Soft Skills Development Program</strong>
+          <span>Handyman Technologies</span>
+        </div>
+      </div>
+    </section>
+
+    <svg class="connector" viewBox="0 0 1000 60" preserveAspectRatio="none">
+      <path d="M 500 0 L 500 60" />
+    </svg>
+
+    <section class="clean-section reveal-on-scroll" id="education">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Academics</div>
+          <h3>Education</h3>
+        </div>
+      </div>
+      <div class="decent-float-cloud">
+        <div class="decent-float-item">
+          <strong>MCA &mdash; Madurai Kamaraj University</strong>
+          <span>2025&ndash;2027 (Pursuing) &bull; 80%</span>
+        </div>
+        <div class="decent-float-item">
+          <strong>B.Sc. Computer Science</strong>
+          <span>Michael Job College of Arts and Science for Women &bull; 2022&ndash;2025 &bull; 86%</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Sahana V &bull; s0700048@gmail.com &bull; Madurai / Tiruppur, Tamil Nadu
+    </footer>
+  </div>
+
+  <script>
+    /* Technical network & node constellation canvas background */
+    const canvas = document.getElementById("techCanvas");
+    const ctx = canvas.getContext("2d");
+    let nodes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(48, Math.max(20, Math.floor((canvas.width * canvas.height) / 36000)));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.8 + 1
+      }));
+    }
+
+    function drawTechBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.42)";
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - dist / 135) * 0.16})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawTechBg);
+    }
+
+    resizeCanvas();
+    drawTechBg();
+    window.addEventListener("resize", resizeCanvas);
+
+    const progressFill = document.getElementById("progressFill");
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+
+    /* Smooth SVG morphing blob loop around photo */
+    const morphPath = document.getElementById("morphBlobPath");
+    const blobShapes = [
+      "M0.52,0.04 C0.76,0.03,0.96,0.22,0.97,0.48 C0.98,0.74,0.80,0.97,0.52,0.97 C0.24,0.97,0.03,0.77,0.03,0.50 C0.03,0.23,0.28,0.05,0.52,0.04 Z",
+      "M0.47,0.03 C0.73,0.02,0.97,0.24,0.96,0.53 C0.95,0.82,0.75,0.97,0.48,0.96 C0.21,0.95,0.02,0.73,0.04,0.45 C0.06,0.17,0.24,0.04,0.47,0.03 Z",
+      "M0.54,0.04 C0.80,0.06,0.97,0.27,0.96,0.54 C0.95,0.81,0.74,0.96,0.49,0.97 C0.24,0.98,0.04,0.75,0.03,0.48 C0.02,0.21,0.28,0.02,0.54,0.04 Z"
+    ];
+    let blobIdx = 0;
+    if (morphPath) {
+      setInterval(() => {
+        blobIdx = (blobIdx + 1) % blobShapes.length;
+        morphPath.setAttribute("d", blobShapes[blobIdx]);
+      }, 2800);
+    }
+
+    const copyMailBtn = document.getElementById("copyMailBtn");
+    copyMailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("s0700048@gmail.com");
+        copyMailBtn.textContent = "Copied!";
+      } catch {
+        copyMailBtn.textContent = "s0700048@gmail.com";
+      }
+      setTimeout(() => (copyMailBtn.textContent = "Copy Email"), 1800);
+    });
+
+    const filterPills = document.querySelectorAll(".filter-pill");
+    const projectCards = document.querySelectorAll("#projectsGrid .repo-float-item");
+    filterPills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterPills.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.cat;
+        projectCards.forEach((card) => {
+          card.style.display = cat === "all" || card.dataset.cat === cat ? "" : "none";
+        });
+      });
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("in-view");
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal-on-scroll").forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
